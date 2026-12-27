@@ -1,10 +1,52 @@
 // home.rs: the home window, and the commands to launch, return and quit
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::{fs, path::PathBuf};
+use tauri::menu::{Menu, MenuItem};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{App, AppHandle, Manager, WebviewUrl, WebviewWindowBuilder, Window, WindowEvent};
 
 static PET_OUT: AtomicBool = AtomicBool::new(false);
 
+// An empty file that records that the first launch has happened
+fn marker(app: &AppHandle) -> Option<PathBuf> {
+    app.path().app_config_dir().ok().map(|dir| dir.join("launched"))
+}
+
+fn tray(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
+    let home = MenuItem::with_id(app, "home", "Open home", true, None::<&str>)?;
+    let cat = MenuItem::with_id(app, "cat", "Show or hide Mimi", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
+    let menu = Menu::with_items(app, &[&home, &cat, &quit])?;
+    TrayIconBuilder::new()
+        .icon(app.default_window_icon().ok_or("Missing app icon")?.clone())
+        .tooltip("Mimi")
+        .menu(&menu)
+        .show_menu_on_left_click(false) // left click opens home, right click shows the menu
+        .on_menu_event(|app, event| match event.id.as_ref() {
+            "home" => {
+                let _ = show_home(app.clone());
+            }
+            "cat" => {
+                if let Some(pet) = app.get_webview_window("main") {
+                    let _ = if pet.is_visible().unwrap_or(false) { pet.hide() } else { pet.show() };
+                }
+            }
+            "quit" => app.exit(0),
+            _ => {}
+        })
+        .on_tray_icon_event(|tray, event| {
+            if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = event {
+                let _ = show_home(tray.app_handle().clone());
+            }
+        })
+        .build(app)?;
+    Ok(())
+}
+
 pub fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
+    // After the first launch the cat comes straight out and home stays closed
+    let first_run = !marker(app.handle()).is_some_and(|file| file.exists());
+    PET_OUT.store(!first_run, Ordering::Relaxed);
     if let Some(pet) = app.get_webview_window("main") {
         pet.set_ignore_cursor_events(true)?;
     }
@@ -12,7 +54,9 @@ pub fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
         .title("Mimi")
         .inner_size(560.0, 660.0)
         .center()
+        .visible(first_run)
         .build()?;
+    tray(app)?;
     Ok(())
 }
 
@@ -35,12 +79,18 @@ pub fn on_window_event(window: &Window, event: &WindowEvent) {
 #[tauri::command]
 pub fn launch_pet(app: AppHandle) -> Result<(), String> {
     let pet = app.get_webview_window("main").ok_or("No pet window")?;
-    // Marks the cat as launched, then reloads so it picks up the chosen style
-    pet.eval("sessionStorage.setItem('mimi.out', '1'); location.reload()")
-        .map_err(|e| e.to_string())?;
+    // Reload so the cat picks up the chosen style
+    PET_OUT.store(true, Ordering::Relaxed); // set before the page reloads
+    pet.eval("location.reload()").map_err(|e| e.to_string())?;
     pet.show().map_err(|e| e.to_string())?;
     pet.set_always_on_top(true).map_err(|e| e.to_string())?;
     PET_OUT.store(true, Ordering::Relaxed);
+    if let Some(file) = marker(&app) {
+        if let Some(dir) = file.parent() {
+            let _ = fs::create_dir_all(dir);
+        }
+        let _ = fs::write(file, "");
+    }
     if let Some(home) = app.get_webview_window("home") {
         home.hide().map_err(|e| e.to_string())?;
     }
@@ -57,4 +107,9 @@ pub fn show_home(app: AppHandle) -> Result<(), String> {
 #[tauri::command]
 pub fn quit_app(app: AppHandle) {
     app.exit(0);
+}
+
+#[tauri::command]
+pub fn pet_out() -> bool {
+    PET_OUT.load(Ordering::Relaxed)
 }

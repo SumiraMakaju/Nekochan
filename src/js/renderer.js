@@ -15,8 +15,11 @@ class MimiApp {
 
   constructor() {
     // The cat stays invisible until Launch is pressed on the home screen
-    if (window.__TAURI__ && !sessionStorage.getItem('mimi.out')) {
+    if (window.__TAURI__) {
       document.body.style.visibility = 'hidden';
+      window.__TAURI__.core.invoke('pet_out')
+        .then((out) => { if (out) document.body.style.visibility = 'visible'; })
+        .catch(console.error);
     }
     // Let clicks through before anything else, so a later error can't lock the screen
     window.__TAURI__?.core?.invoke('set_ignore_cursor_events', { ignore: true })
