@@ -22,11 +22,11 @@ export function parse(text, now = new Date()) {
     if (at <= now) at.setDate(at.getDate() + 1);
     return { do: 'alarm', at: at.getTime() };
   }
+  if (/^(?:(?:open|show|launch)\s+)?(?:the\s+)?home(?:\s*(?:screen|page))?$/.test(t)) return { do: 'home' };
   if ((m = t.match(/^(?:open|launch|start)\s+(.+)$/))) return { do: 'open', app: m[1] };
   if (/(arrange|organi[sz]e|clean|sort|tidy).*desktop/.test(t)) return { do: 'plan', right: /right/.test(t) };
   if (/^(yes|y|ok)$/.test(t)) return { do: 'yes' };
   if (/^(no|n)$/.test(t)) return { do: 'no' };
-  if (t === 'home') return { do: 'home' };
   if (/^(quit|exit)$/.test(t)) return { do: 'quit' };
   if (/^undo/.test(t)) return { do: 'undo' };
   if (/sleep|nap/.test(t)) return { do: 'sleep' };

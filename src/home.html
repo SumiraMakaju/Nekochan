@@ -4,21 +4,55 @@
 <meta charset="utf-8">
 <title>Mimi</title>
 <style>
-  body { margin: 0; padding: 24px; font-family: system-ui, sans-serif; text-align: center; background: #FBF1EA; color: #5A3424; }
-  h1 { margin: 0 0 4px; }
-  #cats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
-  .card { background: #fff; border: 3px solid #EAD8CC; border-radius: 18px; padding: 8px; cursor: pointer; color: inherit; font-weight: 600; }
-  .card[aria-pressed="true"] { border-color: #F5A04A; background: #FFF4E6; }
-  .card svg { width: 100%; height: auto; display: block; }
-  #launch { background: #F5A04A; color: #fff; border: 0; border-radius: 30px; padding: 14px 56px; font-size: 18px; font-weight: 700; cursor: pointer; }
+  body { margin: 0; padding: 22px; font-family: system-ui, sans-serif; text-align: center; background: #FBF1EA; color: #5A3424; }
+  h1 { margin: 0 0 12px; font-size: 24px; }
+  .carousel { display: flex; align-items: center; justify-content: center; gap: 14px; }
+  .arrow { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #EAD8CC; background: #fff; font-size: 24px; color: inherit; cursor: pointer; }
+  .view { width: 260px; overflow: hidden; background: #fff; border-radius: 24px; }
+  #cats { display: flex; transition: transform .3s ease; }
+  .slide { flex: 0 0 260px; padding: 10px 0; font-weight: 700; }
+  .slide svg { width: 220px; height: 231px; display: block; margin: 0 auto; }
+  #launch { margin: 18px 0; background: #F5A04A; color: #fff; border: 0; border-radius: 30px; padding: 13px 56px; font-size: 18px; font-weight: 700; cursor: pointer; }
+  details { text-align: left; margin-bottom: 10px; }
+  summary { background: #5A3424; color: #fff; border-radius: 14px; padding: 12px 16px; cursor: pointer; font-weight: 700; margin-bottom: 8px; }
+  .item { display: block; background: #fff; border-radius: 14px; padding: 12px 16px; margin-bottom: 8px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .item h3 { margin: 0 0 4px; font-size: 15px; }
+  .item p { margin: 0; font-size: 13px; line-height: 1.5; }
+  input[type=checkbox] { width: 22px; height: 22px; accent-color: #F5A04A; }
+  code { background: #FFF0E0; border-radius: 6px; padding: 1px 6px; }
 </style>
 </head>
 <body>
-  <h1>Mimi</h1>
-  <p>Choose your cat</p>
-  <div id="cats"></div>
+  <h1>Choose your cat</h1>
+  <div class="carousel">
+    <button class="arrow" id="prev" aria-label="Previous cat">&#8249;</button>
+    <div class="view"><div id="cats"></div></div>
+    <button class="arrow" id="next" aria-label="Next cat">&#8250;</button>
+  </div>
   <button id="launch">Launch</button>
-  <p><small>Right-click your cat to type a command. Type <b>home</b> to change cats or <b>quit</b> to close.</small></p>
+
+  <details>
+    <summary>How to use</summary>
+    <div class="item"><h3>Playing</h3><p>Hover to pet. Click to make Mimi follow your cursor, and click again to stop. Hold and drag to carry Mimi somewhere else.</p></div>
+    <div class="item"><h3>Commands</h3><p>Right-click Mimi, type, then press Enter.<br>
+      <code>arrange my desktop</code> or <code>arrange my desktop right</code>, then <code>undo</code><br>
+      <code>open chrome</code>, <code>open vs code</code>, <code>open notepad</code><br>
+      <code>alarm 4:38 pm</code>, <code>timer 5 min</code>, <code>cancel alarm</code><br>
+      <code>sleep</code>, <code>sit</code>, <code>follow me</code>, <code>stop</code><br>
+      <code>Ctrl+Alt+M</code> calls or hides Mimi<br>
+      <code>home</code> opens this window, <code>quit</code> closes the app</p></div>
+    <div class="item"><h3>Tray icon</h3><p>Near the clock, sometimes behind the ^ arrow. Left-click opens this window. Right-click to show or hide Mimi, or quit.</p></div>
+    <div class="item"><h3>Good to know</h3><p>Alarms ring only while Mimi is running. Before arranging, turn off Auto arrange icons (right-click the desktop, then View).</p></div>
+  </details>
+
+  <details>
+    <summary>Permissions</summary>
+    <label class="item row"><span><h3>Arrange desktop icons</h3><p>Changes icon positions only. It never opens files or reads their names.</p></span><input type="checkbox" data-permission="desktop"></label>
+    <label class="item row"><span><h3>Open apps</h3><p>Only apps on Mimi's built-in list, when you ask.</p></span><input type="checkbox" data-permission="apps"></label>
+    <label class="item row"><span><h3>Open the Clock app</h3><p>Mimi still asks each time and never reads your alarms.</p></span><input type="checkbox" data-permission="clock"></label>
+    <p class="item">Mouse position is read while Mimi runs, so it can watch you and be petted. Your cat choice, alarms and these switches stay on this computer.</p>
+  </details>
   <script type="module" src="js/home.js"></script>
 </body>
 </html>

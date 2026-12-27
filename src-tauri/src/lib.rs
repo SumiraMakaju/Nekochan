@@ -42,6 +42,7 @@ pub fn run() {
             desktop::desktop_apply,
             desktop::desktop_undo,
             home::launch_pet,
+            home::pet_out,
             home::show_home,
             home::quit_app
         ])
