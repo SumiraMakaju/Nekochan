@@ -1,6 +1,7 @@
 mod apps;
 mod desktop;
 mod home;
+mod permissions;
 
 #[repr(C)]
 struct POINT {
@@ -44,7 +45,9 @@ pub fn run() {
             home::launch_pet,
             home::pet_out,
             home::show_home,
-            home::quit_app
+            home::quit_app,
+            permissions::get_permissions,
+            permissions::set_permission
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

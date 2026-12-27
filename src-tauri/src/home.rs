@@ -1,6 +1,7 @@
 // home.rs: the home window, and the commands to launch, return and quit
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::{fs, path::PathBuf};
+use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{App, AppHandle, Manager, WebviewUrl, WebviewWindowBuilder, Window, WindowEvent};
@@ -43,6 +44,34 @@ fn tray(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+// Ctrl+Alt+M calls the cat, or hides it
+fn shortcut(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
+    app.handle().plugin(
+        tauri_plugin_global_shortcut::Builder::new()
+            .with_handler(|app, _, event| {
+                if event.state() != ShortcutState::Pressed {
+                    return;
+                }
+                if let Some(pet) = app.get_webview_window("main") {
+                    if !PET_OUT.load(Ordering::Relaxed) {
+                        let _ = launch_pet(app.clone());
+                    } else if pet.is_visible().unwrap_or(false) {
+                        let _ = pet.hide();
+                    } else {
+                        let _ = pet.show();
+                    }
+                }
+            })
+            .build(),
+    )?;
+    let keys = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::ALT), Code::KeyM);
+    // Another program may already use it, which shouldn't stop Mimi from starting
+    if let Err(err) = app.global_shortcut().register(keys) {
+        eprintln!("Ctrl+Alt+M is unavailable: {err}");
+    }
+    Ok(())
+}
+
 pub fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     // After the first launch the cat comes straight out and home stays closed
     let first_run = !marker(app.handle()).is_some_and(|file| file.exists());
@@ -57,6 +86,7 @@ pub fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
         .visible(first_run)
         .build()?;
     tray(app)?;
+    shortcut(app)?;
     Ok(())
 }
 

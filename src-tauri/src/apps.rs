@@ -17,7 +17,8 @@ const APPS: &[(&str, &str)] = &[
 ];
 
 #[tauri::command]
-pub fn open_app(name: String) -> Result<(), String> {
+pub fn open_app(app: tauri::AppHandle, name: String) -> Result<(), String> {
+    crate::permissions::require(&app, if name == "clock" { "clock" } else { "apps" })?;
     let (_, target) = APPS
         .iter()
         .find(|(known, _)| *known == name)
