@@ -32,6 +32,6 @@ pub fn require(app: &AppHandle, name: &str) -> Result<(), String> {
     if get_permissions(app.clone()).iter().any(|p| p == name) {
         Ok(())
     } else {
-        Err(format!("Allow '{name}' on the home screen first"))
+        Err("Turn it on in Permissions on the home screen".into())
     }
 }

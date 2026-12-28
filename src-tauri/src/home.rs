@@ -81,7 +81,8 @@ pub fn setup(app: &mut App) -> Result<(), Box<dyn std::error::Error>> {
     }
     WebviewWindowBuilder::new(app, "home", WebviewUrl::App("home.html".into()))
         .title("Mimi")
-        .inner_size(560.0, 660.0)
+        .inner_size(720.0, 720.0)
+        .min_inner_size(560.0, 640.0)
         .center()
         .visible(first_run)
         .build()?;
