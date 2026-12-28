@@ -4,6 +4,7 @@
  * Initializes all components, sets up the game loop,
  * handles mouse events for click-through, and ties everything together.
  */
+import { ToyMouse } from './ToyMouse.js';
 import { Commands } from './Commands.js';
 import { CatDrawer } from './CatDrawer.js';
 import { CatFSM } from './CatFSM.js';
@@ -143,6 +144,7 @@ class MimiApp {
   _setupMouse() {
     this._setupDrag();
     this.commands = new Commands(this);
+    this.toy = new ToyMouse();
     const invoke = window.__TAURI__?.core?.invoke;
     if (!invoke) return;
 
@@ -158,6 +160,7 @@ class MimiApp {
         const mx = (screenX / dpr) - window.screenX;
         const my = (screenY / dpr) - window.screenY;
 
+        this.toy.update(mx, my, !!this.fsm.follow && !this.fsm.held && !this.commands.isOpen);
         if (this.fsm.held || this.commands.isOpen || document.body.style.visibility === 'hidden') return; // keep catching the mouse while carrying
         this.drawer.look(mx, my);
         const overCat = this.fsm.isPointOverCat(mx, my);

@@ -1,6 +1,8 @@
 mod apps;
+mod cursor;
 mod desktop;
 mod home;
+mod permissions;
 
 #[repr(C)]
 struct POINT {
@@ -30,6 +32,7 @@ fn get_cursor_pos() -> (i32, i32) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    cursor::restore(); // in case the last run was force closed while chasing
     tauri::Builder::default()
         .manage(desktop::Desk::default())
         .setup(home::setup)
@@ -44,8 +47,17 @@ pub fn run() {
             home::launch_pet,
             home::pet_out,
             home::show_home,
-            home::quit_app
+            home::quit_app,
+            permissions::get_permissions,
+            permissions::set_permission,
+            cursor::set_mouse_cursor,
+            cursor::reset_cursor
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while running tauri application")
+        .run(|_, event| {
+            if let tauri::RunEvent::Exit = event {
+                cursor::restore();
+            }
+        });
 }

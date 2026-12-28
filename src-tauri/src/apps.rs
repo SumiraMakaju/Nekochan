@@ -17,11 +17,13 @@ const APPS: &[(&str, &str)] = &[
 ];
 
 #[tauri::command]
-pub fn open_app(name: String) -> Result<(), String> {
+pub fn open_app(app: tauri::AppHandle, name: String) -> Result<(), String> {
     let (_, target) = APPS
         .iter()
         .find(|(known, _)| *known == name)
         .ok_or("That app isn't on my list")?;
+    // Each app is allowed separately on the home screen
+    crate::permissions::require(&app, &format!("app:{target}"))?;
     const CREATE_NO_WINDOW: u32 = 0x08000000;
     // Only the fixed text above ever reaches this command
     let status = Command::new("cmd")

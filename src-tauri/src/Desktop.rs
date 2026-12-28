@@ -103,7 +103,8 @@ fn positions(list: isize) -> Result<Vec<(i32, i32)>, String> {
 }
 
 #[tauri::command]
-pub fn desktop_plan(right: bool, desk: State<Desk>) -> Result<usize, String> {
+pub fn desktop_plan(app: tauri::AppHandle, right: bool, desk: State<Desk>) -> Result<usize, String> {
+    crate::permissions::require(&app, "desktop")?;
     let list = icon_list()?;
     if unsafe { GetWindowLongW(list, -16) } & AUTO_ARRANGE != 0 {
         return Err("Turn off Auto arrange icons first".into());
@@ -113,7 +114,8 @@ pub fn desktop_plan(right: bool, desk: State<Desk>) -> Result<usize, String> {
 }
 
 #[tauri::command]
-pub fn desktop_apply(desk: State<Desk>) -> Result<usize, String> {
+pub fn desktop_apply(app: tauri::AppHandle, desk: State<Desk>) -> Result<usize, String> {
+    crate::permissions::require(&app, "desktop")?;
     let list = icon_list()?;
     let right = *desk.right.lock().map_err(|e| e.to_string())?;
     let old = positions(list)?;
